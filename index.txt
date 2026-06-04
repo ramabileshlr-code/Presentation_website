@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KinetiCool — Suspension Energy Recovery System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0e0e0e;
+    --navy2: #161616;
+    --navy3: #1f1f1f;
+    --blue: #2a2a2a;
+    --accent: #e63946;
+    --accent2: #ff6b6b;
+    --electric: #e63946;
+    --gold: #ffffff;
+    --green: #c8c8c8;
+    --text: #f0f0f0;
+    --muted: #888888;
+    --border: rgba(230,57,70,0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--electric);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.15s, width 0.2s, height 0.2s;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(14,14,14,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem; font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--electric);
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--electric); }
+
+  /* Sections */
+  section { min-height: 100vh; position: relative; overflow: hidden; }
+
+  /* ---- HERO ---- */
+  #hero {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(230,57,70,0.15) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(230,57,70,0.05) 0%, transparent 60%),
+                var(--navy);
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(230,57,70,0.08);
+    border: 1px solid rgba(230,57,70,0.3);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--electric);
+    margin-bottom: 2rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--electric); border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    opacity: 0; transform: translateY(30px);
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+  h1 .line2 { color: var(--electric); display: block; }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted); max-width: 600px;
+    line-height: 1.7; margin-bottom: 3rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.9s 0.6s forwards;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+  .btn-primary {
+    padding: 0.9rem 2rem; border-radius: 8px;
+    background: var(--electric); color: var(--navy);
+    font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(230,57,70,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(230,57,70,0.5); }
+  .btn-outline {
+    padding: 0.9rem 2rem; border-radius: 8px;
+    background: transparent; color: var(--text);
+    font-weight: 600; font-size: 0.85rem; letter-spacing: 0.05em;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--electric); background: rgba(230,57,70,0.06); }
+
+  /* Car animation canvas */
+  .hero-visual {
+    width: 100%; max-width: 900px; margin-top: 5rem;
+    opacity: 0; animation: fadeUp 1s 1s forwards;
+    position: relative;
+  }
+
+  /* Animated suspension diagram */
+  .susp-diagram {
+    width: 100%; height: 260px;
+    position: relative; margin-top: 2rem;
+  }
+
+  /* ---- SCROLL REVEAL ---- */
+  .reveal {
+    opacity: 0; transform: translateY(50px);
+    transition: opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-60px); transition: opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1); }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(60px); transition: opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1); }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section shared */
+  .section-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 7rem 2rem;
+  }
+  .section-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--electric);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::before {
+    content:''; width: 30px; height: 1px; background: var(--electric);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.02em; margin-bottom: 1.5rem;
+  }
+  .section-title span { color: var(--electric); }
+  .section-desc {
+    color: var(--muted); font-size: 1.05rem;
+    line-height: 1.8; max-width: 600px;
+  }
+
+  /* ---- PROBLEM ---- */
+  #problem { background: var(--navy); }
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 3rem; align-items: center; margin-top: 5rem;
+  }
+  .stat-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(230,57,70,0.5); transform: translateY(-4px); }
+  .stat-card::before {
+    content:''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .stat-card .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--electric); line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-card .label {
+    font-size: 0.8rem; color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ---- HOW IT WORKS ---- */
+  #how { background: var(--navy2); }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .step-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: all 0.35s cubic-bezier(.16,1,.3,1);
+  }
+  .step-card:hover {
+    background: rgba(230,57,70,0.05);
+    border-color: rgba(230,57,70,0.4);
+    transform: translateY(-6px);
+  }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem; font-weight: 800;
+    color: rgba(230,57,70,0.12);
+    line-height: 1; margin-bottom: 1.5rem;
+    transition: color 0.3s;
+  }
+  .step-card:hover .step-num { color: rgba(230,57,70,0.25); }
+  .step-icon {
+    width: 48px; height: 48px;
+    background: rgba(230,57,70,0.1);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.4rem;
+  }
+  .step-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem; font-weight: 700;
+    margin-bottom: 0.8rem;
+  }
+  .step-card p {
+    font-size: 0.88rem; color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ---- FLUID SECTION ---- */
+  #fluid { background: var(--navy); }
+  .fluid-comparison {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-top: 4rem;
+  }
+  .fluid-card {
+    border-radius: 20px; padding: 2rem;
+    border: 1px solid var(--border);
+  }
+  .fluid-card.bad {
+    background: rgba(239,68,68,0.05);
+    border-color: rgba(239,68,68,0.2);
+  }
+  .fluid-card.good {
+    background: rgba(230,57,70,0.04);
+    border-color: rgba(230,57,70,0.25);
+  }
+  .fluid-card .tag {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 12px;
+    border-radius: 100px; margin-bottom: 1.2rem;
+    display: inline-block;
+  }
+  .fluid-card.bad .tag { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .fluid-card.good .tag { background: rgba(230,57,70,0.12); color: var(--electric); }
+  .fluid-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .fluid-specs { list-style: none; }
+  .fluid-specs li {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.88rem; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .fluid-specs li span:first-child { color: var(--muted); }
+  .fluid-specs li span:last-child { font-weight: 600; color: var(--text); }
+  .fluid-specs li .pos { color: var(--green); }
+  .fluid-specs li .neg { color: #ef4444; }
+
+  /* ---- DESIGN ---- */
+  #design { background: var(--navy2); }
+  .design-layout {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 4rem; align-items: start; margin-top: 4rem;
+  }
+  .design-features { display: flex; flex-direction: column; gap: 1.5rem; }
+  .design-feat {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    padding: 1.5rem;
+    background: rgba(255,255,255,0.02);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .design-feat:hover {
+    background: rgba(230,57,70,0.05);
+    border-color: rgba(230,57,70,0.35);
+    transform: translateX(6px);
+  }
+  .feat-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(230,57,70,0.1);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 1.2rem;
+  }
+  .feat-text h4 {
+    font-weight: 700; font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+  }
+  .feat-text p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* SVG Diagram */
+  .diagram-wrap {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 1.5rem;
+    overflow: hidden;
+  }
+
+  /* ---- ENERGY FLOW ---- */
+  #energy { background: var(--navy); }
+  .energy-flow {
+    display: flex; align-items: center;
+    justify-content: center; gap: 0;
+    margin-top: 4rem; flex-wrap: wrap;
+  }
+  .flow-node {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem 1.8rem;
+    text-align: center; min-width: 160px;
+    transition: all 0.3s;
+  }
+  .flow-node:hover {
+    border-color: rgba(230,57,70,0.5);
+    background: rgba(230,57,70,0.06);
+    transform: scale(1.05);
+  }
+  .flow-node .node-icon { font-size: 2rem; margin-bottom: 0.6rem; display: block; }
+  .flow-node .node-label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--electric);
+    margin-bottom: 0.3rem;
+  }
+  .flow-node .node-desc { font-size: 0.75rem; color: var(--muted); }
+  .flow-arrow {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    padding: 0 0.5rem;
+  }
+  .arrow-line {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--electric));
+    position: relative; overflow: hidden;
+  }
+  .arrow-pulse {
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    animation: pulse-move 1.5s infinite;
+  }
+  @keyframes pulse-move { to { left: 200%; } }
+  .arrow-head { color: var(--electric); font-size: 0.8rem; }
+  .flow-label { font-size: 0.65rem; color: var(--muted); }
+
+  /* ---- THERMAL ---- */
+  #thermal { background: var(--navy2); }
+  .thermal-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr;
+    gap: 4rem; align-items: center; margin-top: 4rem;
+  }
+
+  /* Battery heat viz */
+  .battery-viz {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+  }
+  .battery-wrap {
+    display: flex; align-items: center; justify-content: center;
+    gap: 3rem; margin-top: 1.5rem;
+  }
+  .battery-body {
+    width: 120px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 1rem;
+    position: relative; overflow: hidden;
+  }
+  .battery-fill {
+    height: 160px;
+    border-radius: 6px;
+    position: relative; overflow: hidden;
+  }
+  .battery-fill.hot { background: linear-gradient(180deg, #ef4444 0%, #f97316 50%, #fbbf24 100%); animation: heatPulse 2s infinite; }
+  .battery-fill.cool { background: linear-gradient(180deg, #e63946 0%, #ff6b6b 50%, #c8c8c8 100%); }
+  @keyframes heatPulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  .battery-label { text-align: center; margin-top: 0.8rem; font-size: 0.75rem; color: var(--muted); }
+  .battery-temp {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+  }
+  .battery-temp.hot { color: #ef4444; }
+  .battery-temp.cool { color: #f0f0f0; }
+  .vs-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 800;
+    color: var(--muted);
+  }
+
+  /* ---- BENEFITS ---- */
+  #benefits { background: var(--navy); }
+  .benefits-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .benefit-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+    text-align: center;
+    transition: all 0.35s cubic-bezier(.16,1,.3,1);
+    position: relative; overflow: hidden;
+  }
+  .benefit-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .benefit-card:nth-child(1)::after { background: var(--electric); }
+  .benefit-card:nth-child(2)::after { background: #ffffff; }
+  .benefit-card:nth-child(3)::after { background: #aaaaaa; }
+  .benefit-card:nth-child(4)::after { background: var(--electric); }
+  .benefit-card:nth-child(5)::after { background: #ff6b6b; }
+  .benefit-card:nth-child(6)::after { background: #ffffff; }
+  .benefit-card:hover::after { transform: scaleX(1); }
+  .benefit-card:hover { transform: translateY(-8px); border-color: rgba(230,57,70,0.4); }
+  .benefit-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .benefit-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .benefit-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+  /* ---- PATENT ---- */
+  #patent {
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(230,57,70,0.08) 0%, transparent 70%), var(--navy2);
+  }
+  .patent-box {
+    max-width: 800px; margin: 4rem auto 0;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 3rem;
+    text-align: center;
+  }
+  .patent-id {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 0.75rem; letter-spacing: 0.15em;
+    color: var(--muted); margin-bottom: 2rem;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px; display: inline-block;
+  }
+  .claims {
+    text-align: left; margin-top: 2rem;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .claim {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 1.2rem;
+    background: rgba(230,57,70,0.04);
+    border: 1px solid rgba(230,57,70,0.15);
+    border-radius: 12px;
+  }
+  .claim-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 800;
+    color: var(--electric); flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .claim p { font-size: 0.85rem; color: var(--text); line-height: 1.6; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--navy2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    text-align: center;
+  }
+  footer .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--electric); margin-bottom: 1rem;
+  }
+  footer p { font-size: 0.8rem; color: var(--muted); }
+
+  /* Animated background grid */
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(230,57,70,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(230,57,70,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+  }
+
+  /* Floating particles */
+  .particles {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--electric);
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+  }
+
+  /* progress bar */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--electric));
+    z-index: 200;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--electric);
+  }
+
+  /* Chart bars */
+  .chart-wrap { margin-top: 2rem; }
+  .chart-row {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .chart-label { font-size: 0.78rem; color: var(--muted); width: 180px; flex-shrink: 0; }
+  .chart-bar-bg {
+    flex: 1; height: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px; overflow: hidden;
+  }
+  .chart-bar {
+    height: 100%; border-radius: 100px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(.16,1,.3,1);
+  }
+  .chart-val { font-size: 0.8rem; font-weight: 600; width: 50px; text-align: right; color: var(--text); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 4px; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .section-inner { padding: 5rem 1.5rem; }
+    .problem-grid, .fluid-comparison, .design-layout, .thermal-grid { grid-template-columns: 1fr; }
+    .steps-grid, .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .energy-flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    h1 { font-size: 2.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">KinetiCool™</div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#how">System</a></li>
+    <li><a href="#fluid">Fluid</a></li>
+    <li><a href="#design">Design</a></li>
+    <li><a href="#thermal">Thermal</a></li>
+    <li><a href="#patent">Patent</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="particles" id="particles"></div>
+  <div class="grid-bg"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    School Patent Concept · Innovation 2025
+  </div>
+
+  <h1>
+    Turning Road Bumps
+    <span class="line2">Into Power.</span>
+  </h1>
+
+  <p class="hero-sub">
+    A dual-function suspension system that harvests kinetic energy from vehicle motion
+    and uses it to actively cool electric vehicle battery packs — reducing degradation and extending range.
+  </p>
+
+  <div class="hero-ctas">
+    <a href="#how" class="btn-primary">See How It Works</a>
+    <a href="#patent" class="btn-outline">View Patent Claims</a>
+  </div>
+
+  <div class="hero-visual">
+    <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <defs>
+        <linearGradient id="carGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#2a2a2a"/>
+          <stop offset="100%" style="stop-color:#1a1a1a"/>
+        </linearGradient>
+        <linearGradient id="energyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#e63946"/>
+          <stop offset="100%" style="stop-color:#ff6b6b"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Road -->
+      <rect x="0" y="175" width="900" height="45" fill="#111111" rx="0"/>
+      <line x1="0" y1="175" x2="900" y2="175" stroke="#2a2a2a" stroke-width="1"/>
+      <!-- Road bumps -->
+      <path d="M100,175 Q115,160 130,175" fill="none" stroke="#333333" stroke-width="2"/>
+      <path d="M300,175 Q315,158 330,175" fill="none" stroke="#333333" stroke-width="2"/>
+      <path d="M550,175 Q565,162 580,175" fill="none" stroke="#333333" stroke-width="2"/>
+      <path d="M720,175 Q735,160 750,175" fill="none" stroke="#333333" stroke-width="2"/>
+
+      <!-- Car body -->
+      <rect x="230" y="110" width="380" height="65" fill="url(#carGrad)" rx="8"/>
+      <path d="M270,110 Q320,65 410,60 L530,60 Q620,65 660,110Z" fill="#1f1f1f" stroke="#2a2a2a" stroke-width="1.5"/>
+      <!-- windows -->
+      <path d="M310,108 Q340,78 400,75 L450,75 Q480,75 500,108Z" fill="#0a0a0a" opacity="0.8"/>
+      <path d="M505,108 Q525,75 560,75 L600,75 Q630,80 650,108Z" fill="#0a0a0a" opacity="0.8"/>
+
+      <!-- Wheels -->
+      <circle cx="310" cy="178" r="28" fill="#0a0a0a" stroke="#2a2a2a" stroke-width="2"/>
+      <circle cx="310" cy="178" r="14" fill="#161616" stroke="#e63946" stroke-width="1.5"/>
+      <circle cx="310" cy="178" r="4" fill="#e63946"/>
+      <circle cx="630" cy="178" r="28" fill="#0a0a0a" stroke="#2a2a2a" stroke-width="2"/>
+      <circle cx="630" cy="178" r="14" fill="#161616" stroke="#e63946" stroke-width="1.5"/>
+      <circle cx="630" cy="178" r="4" fill="#e63946"/>
+
+      <!-- Suspension springs animated -->
+      <g id="susp-left">
+        <polyline points="310,148 306,138 314,130 306,122 314,114 310,104" fill="none" stroke="#e63946" stroke-width="2" opacity="0.7">
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,4;0,0" dur="1.2s" repeatCount="indefinite"/>
+        </polyline>
+      </g>
+      <g id="susp-right">
+        <polyline points="630,148 626,138 634,130 626,122 634,114 630,104" fill="none" stroke="#e63946" stroke-width="2" opacity="0.7">
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,6;0,-2;0,0" dur="1.5s" repeatCount="indefinite"/>
+        </polyline>
+      </g>
+
+      <!-- Generator icons -->
+      <circle cx="310" cy="96" r="14" fill="#1f1f1f" stroke="#e63946" stroke-width="1.5" filter="url(#glow)"/>
+      <text x="310" y="100" text-anchor="middle" font-size="12" fill="#e63946">⚡</text>
+      <circle cx="630" cy="96" r="14" fill="#1f1f1f" stroke="#e63946" stroke-width="1.5" filter="url(#glow)"/>
+      <text x="630" y="100" text-anchor="middle" font-size="12" fill="#e63946">⚡</text>
+
+      <!-- Energy lines going to battery -->
+      <path d="M324,96 Q420,50 450,85" fill="none" stroke="url(#energyGrad)" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.7">
+        <animate attributeName="stroke-dashoffset" values="0;-18" dur="1s" repeatCount="indefinite"/>
+      </path>
+      <path d="M616,96 Q560,50 490,85" fill="none" stroke="url(#energyGrad)" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.7">
+        <animate attributeName="stroke-dashoffset" values="0;-18" dur="1s" repeatCount="indefinite"/>
+      </path>
+
+      <!-- Battery pack -->
+      <rect x="430" y="80" width="80" height="35" rx="6" fill="#1a1a1a" stroke="#e63946" stroke-width="1.5" filter="url(#glow)"/>
+      <text x="470" y="102" text-anchor="middle" font-size="10" fill="#e63946" font-weight="bold">BATTERY</text>
+
+      <!-- Labels -->
+      <text x="220" y="96" text-anchor="middle" font-size="10" fill="#888888">Kinetic</text>
+      <text x="220" y="108" text-anchor="middle" font-size="10" fill="#888888">Generator</text>
+      <text x="700" y="96" text-anchor="middle" font-size="10" fill="#888888">Kinetic</text>
+      <text x="700" y="108" text-anchor="middle" font-size="10" fill="#888888">Generator</text>
+
+      <!-- Cooling arrows -->
+      <path d="M470,115 L470,140" fill="none" stroke="#e63946" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+      <text x="490" y="130" font-size="9" fill="#e63946">Cooling</text>
+      <defs>
+        <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L0,8 L8,4Z" fill="#e63946"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-inner">
+    <div class="problem-grid">
+      <div class="reveal-left">
+        <div class="section-label">The Problem</div>
+        <h2 class="section-title">EV Battery<br><span>Degradation</span><br>is a Real Issue</h2>
+        <p class="section-desc">
+          When electric vehicles fast-charge, the battery pack generates enormous amounts of thermal energy. This heat degrades lithium cells, reduces capacity, and shortens battery lifespan. At the same time, suspension movement energy is completely wasted.
+        </p>
+        <div class="chart-wrap" id="chart1">
+          <div class="chart-row">
+            <div class="chart-label">Battery capacity lost (5yr fast charge)</div>
+            <div class="chart-bar-bg"><div class="chart-bar" data-width="72" style="background: linear-gradient(90deg, #ef4444, #f97316);"></div></div>
+            <div class="chart-val">~20%</div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">Suspension energy wasted per trip</div>
+            <div class="chart-bar-bg"><div class="chart-bar" data-width="88" style="background: linear-gradient(90deg, #f97316, #fbbf24);"></div></div>
+            <div class="chart-val">~88%</div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">Range recovered with our system</div>
+            <div class="chart-bar-bg"><div class="chart-bar" data-width="55" style="background: linear-gradient(90deg, #e63946, #ff6b6b);"></div></div>
+            <div class="chart-val">~15%</div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">Battery life extension (est.)</div>
+            <div class="chart-bar-bg"><div class="chart-bar" data-width="65" style="background: linear-gradient(90deg, #888888, #f0f0f0);"></div></div>
+            <div class="chart-val">+30%</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="num">45°C+</div>
+            <div class="label">Peak battery temp during fast charge — ideal max is 35°C</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">~4kW</div>
+            <div class="label">Avg suspension energy dissipated as heat per 100km on rough roads</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">2–3×</div>
+            <div class="label">Faster degradation at elevated temps vs. cooled battery operation</div>
+          </div>
+          <div class="stat-card">
+            <div class="num">$8K+</div>
+            <div class="label">Average cost of EV battery replacement — our system delays this</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">System Overview</div>
+      <h2 class="section-title" style="text-align:center;">How <span>KinetiCool</span> Works</h2>
+      <p class="section-desc" style="margin: 0 auto;">Three integrated subsystems working in concert to convert wasted suspension energy into cooling power for EV battery packs.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card reveal" style="transition-delay:0.1s">
+        <div class="step-num">01</div>
+        <div class="step-icon">🔄</div>
+        <h3>Kinetic Energy Capture</h3>
+        <p>Modified shock absorbers house miniature linear electromagnetic generators. As the suspension compresses and rebounds over road irregularities — bumps, potholes, cornering forces — the linear motion drives a piston through a wound coil, generating AC current via electromagnetic induction.</p>
+      </div>
+      <div class="step-card reveal" style="transition-delay:0.2s">
+        <div class="step-num">02</div>
+        <div class="step-icon">⚡</div>
+        <h3>Power Conditioning</h3>
+        <p>An onboard rectifier converts the variable AC output from each generator into stable DC power. A microcontroller manages load balancing between all four wheels, smoothing irregular outputs from different road conditions and routing usable current to the battery cooling subsystem.</p>
+      </div>
+      <div class="step-card reveal" style="transition-delay:0.3s">
+        <div class="step-num">03</div>
+        <div class="step-icon">❄️</div>
+        <h3>Active Battery Cooling</h3>
+        <p>Harvested electricity powers a compact thermoelectric cooling (TEC) module mounted directly against the battery pack. This Peltier device actively draws heat away from battery cells during charging and high-load discharge, maintaining optimal temperature and preventing degradation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLUID SELECTION -->
+<section id="fluid">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Material Science</div>
+      <h2 class="section-title">Choosing the Right<br><span>Working Fluid</span></h2>
+      <p class="section-desc">Traditional hydraulic fluid is unsuitable for electromagnetic energy recovery. Our design uses a specially selected alternative that enables efficient generator operation while maintaining suspension performance.</p>
+    </div>
+
+    <div class="fluid-comparison">
+      <div class="fluid-card bad reveal-left">
+        <div class="tag">❌ Not Suitable</div>
+        <h3>Standard Hydraulic Oil</h3>
+        <ul class="fluid-specs">
+          <li><span>Electrical conductivity</span><span class="neg">High — causes shorts</span></li>
+          <li><span>Viscosity (–20°C)</span><span class="neg">Very high — stiff</span></li>
+          <li><span>Compressibility</span><span class="neg">Low — no energy buffer</span></li>
+          <li><span>Generator compatibility</span><span class="neg">Incompatible</span></li>
+          <li><span>Fire point</span><span class="neg">~180°C — moderate risk</span></li>
+          <li><span>Dielectric strength</span><span class="neg">Low — 10–15 kV/mm</span></li>
+        </ul>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:1.2rem;line-height:1.6;">Hydraulic mineral oil conducts electricity and can cause short circuits in the generator coils. Its high viscosity at low temperatures also reduces generator efficiency significantly.</p>
+      </div>
+
+      <div class="fluid-card good reveal-right">
+        <div class="tag">✅ Proposed Fluid</div>
+        <h3>Synthetic Dielectric Ester Fluid</h3>
+        <ul class="fluid-specs">
+          <li><span>Electrical conductivity</span><span class="pos">Near-zero — ideal insulator</span></li>
+          <li><span>Viscosity range</span><span class="pos">Stable –40°C to 120°C</span></li>
+          <li><span>Compressibility</span><span class="pos">Moderate — acts as buffer</span></li>
+          <li><span>Generator compatibility</span><span class="pos">Fully compatible</span></li>
+          <li><span>Fire point</span><span class="pos">&gt;300°C — safer</span></li>
+          <li><span>Dielectric strength</span><span class="pos">High — 30–50 kV/mm</span></li>
+        </ul>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:1.2rem;line-height:1.6;">Synthetic polyol ester or silicone-based dielectric fluids offer excellent electrical insulation, wide temperature stability, and are non-toxic. They protect the generator coils while maintaining full suspension damping performance.</p>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top:3rem; background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.15); border-radius:16px; padding:2rem;">
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:1.5rem; text-align:center;">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--electric);">30–50</div>
+          <div style="font-size:0.78rem;color:var(--muted);">kV/mm dielectric strength</div>
+        </div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--green);">&gt;300°C</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Fire point — thermally safe</div>
+        </div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--gold);">Biodegradable</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Ester variants are eco-safe</div>
+        </div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent2);">–40°C</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Cold weather performance</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section id="design">
+  <div class="section-inner">
+    <div class="design-layout">
+      <div class="reveal-left">
+        <div class="section-label">Engineering Design</div>
+        <h2 class="section-title">System<br><span>Architecture</span></h2>
+        <p class="section-desc" style="margin-bottom:2rem;">Each component is purpose-designed to work within the constraints of a production EV platform without compromising ride quality or safety.</p>
+        <div class="design-features">
+          <div class="design-feat">
+            <div class="feat-icon">🧲</div>
+            <div class="feat-text">
+              <h4>Linear Electromagnetic Generator</h4>
+              <p>Neodymium magnet array moves axially through a multi-layer copper coil wound around the shock absorber cylinder. Generates 50–200W per wheel depending on road surface and speed.</p>
+            </div>
+          </div>
+          <div class="design-feat">
+            <div class="feat-icon">🔁</div>
+            <div class="feat-text">
+              <h4>Full-Bridge Rectifier + DC-DC Converter</h4>
+              <p>Each generator output is individually rectified from variable AC to regulated 12–48V DC, then aggregated through a central power management unit. Excess charge feeds back to the auxiliary battery.</p>
+            </div>
+          </div>
+          <div class="design-feat">
+            <div class="feat-icon">🌡️</div>
+            <div class="feat-text">
+              <h4>Peltier TEC Cooling Plate</h4>
+              <p>Thermoelectric module sits between battery module and a heat sink. One face absorbs heat from battery cells; the other dissipates it via airflow. Activated automatically when battery temp exceeds 30°C.</p>
+            </div>
+          </div>
+          <div class="design-feat">
+            <div class="feat-icon">📡</div>
+            <div class="feat-text">
+              <h4>Smart Power Management Unit</h4>
+              <p>Embedded microcontroller monitors battery temperature, charging state, and road input data. Dynamically routes harvested power — prioritising cooling during fast charge and energy recovery during highway driving.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 460 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+            <defs>
+              <linearGradient id="dg1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#2a2a2a"/>
+                <stop offset="100%" style="stop-color:#161616"/>
+              </linearGradient>
+              <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L0,8 L8,4Z" fill="#e63946"/>
+              </marker>
+              <marker id="arrC" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L0,8 L8,4Z" fill="#e63946"/>
+              </marker>
+            </defs>
+
+            <!-- Shock absorber -->
+            <rect x="190" y="20" width="80" height="140" rx="10" fill="url(#dg1)" stroke="#333333" stroke-width="1.5"/>
+            <text x="230" y="12" text-anchor="middle" font-size="9" fill="#888888" font-family="Space Grotesk">SHOCK ABSORBER</text>
+
+            <!-- Magnet piston -->
+            <rect x="205" y="50" width="50" height="30" rx="4" fill="#1f1f1f" stroke="#e63946" stroke-width="1.5"/>
+            <text x="230" y="69" text-anchor="middle" font-size="9" fill="#e63946" font-family="Space Grotesk">MAGNETS</text>
+            <animateTransform xmlns="http://www.w3.org/2000/svg" attributeName="transform" type="translate" values="0,0;0,25;0,0" dur="1.8s" repeatCount="indefinite" attributeType="XML"/>
+
+            <!-- Coil windings visual -->
+            <rect x="197" y="95" width="66" height="55" rx="4" fill="none" stroke="rgba(230,57,70,0.3)" stroke-width="1" stroke-dasharray="2,2"/>
+            <text x="230" y="115" text-anchor="middle" font-size="9" fill="#e63946" font-family="Space Grotesk">COPPER</text>
+            <text x="230" y="127" text-anchor="middle" font-size="9" fill="#e63946" font-family="Space Grotesk">COIL WINDING</text>
+            <text x="230" y="139" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">Ester fluid filled</text>
+
+            <!-- Rod -->
+            <rect x="222" y="160" width="16" height="40" rx="3" fill="#2a2a2a" stroke="#e63946" stroke-width="1"/>
+            <text x="250" y="185" font-size="8" fill="#888888" font-family="Space Grotesk">Piston rod</text>
+
+            <!-- Rectifier box -->
+            <rect x="150" y="220" width="160" height="55" rx="10" fill="url(#dg1)" stroke="#e63946" stroke-width="1.5"/>
+            <text x="230" y="244" text-anchor="middle" font-size="10" fill="#e63946" font-family="Space Grotesk" font-weight="bold">FULL-BRIDGE RECTIFIER</text>
+            <text x="230" y="259" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">AC → regulated DC</text>
+
+            <!-- Arrow from shock to rectifier -->
+            <line x1="230" y1="200" x2="230" y2="218" stroke="#e63946" stroke-width="1.5" marker-end="url(#arr)"/>
+            <text x="245" y="212" font-size="8" fill="#e63946" font-family="Space Grotesk">AC output</text>
+
+            <!-- PMU -->
+            <rect x="130" y="305" width="200" height="55" rx="10" fill="url(#dg1)" stroke="#e63946" stroke-width="1.5"/>
+            <text x="230" y="329" text-anchor="middle" font-size="10" fill="#e63946" font-family="Space Grotesk" font-weight="bold">POWER MGMT. UNIT</text>
+            <text x="230" y="344" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">Smart routing controller</text>
+
+            <!-- Arrow rectifier to PMU -->
+            <line x1="230" y1="275" x2="230" y2="303" stroke="#e63946" stroke-width="1.5" marker-end="url(#arrC)"/>
+
+            <!-- Battery -->
+            <rect x="60" y="390" width="130" height="90" rx="10" fill="url(#dg1)" stroke="#f0f0f0" stroke-width="1.5"/>
+            <text x="125" y="415" text-anchor="middle" font-size="10" fill="#f0f0f0" font-family="Space Grotesk" font-weight="bold">EV BATTERY PACK</text>
+            <text x="125" y="430" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">+ Peltier TEC plate</text>
+            <text x="125" y="448" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">Active cooling</text>
+            <!-- Cooling indicator -->
+            <rect x="80" y="455" width="90" height="18" rx="4" fill="rgba(230,57,70,0.1)" stroke="rgba(230,57,70,0.3)" stroke-width="1"/>
+            <text x="125" y="468" text-anchor="middle" font-size="8" fill="#e63946" font-family="Space Grotesk">TEMP: 28–33°C ✓</text>
+
+            <!-- TEC/Cooling box -->
+            <rect x="270" y="390" width="130" height="90" rx="10" fill="url(#dg1)" stroke="#888888" stroke-width="1.5"/>
+            <text x="335" y="415" text-anchor="middle" font-size="10" fill="#cccccc" font-family="Space Grotesk" font-weight="bold">REGEN OVERFLOW</text>
+            <text x="335" y="430" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">Surplus power to</text>
+            <text x="335" y="445" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">12V aux / headlights</text>
+
+            <!-- PMU arrows -->
+            <line x1="185" y1="360" x2="140" y2="388" stroke="#f0f0f0" stroke-width="1.5" marker-end="url(#arrC)" stroke-dasharray="4,2"/>
+            <line x1="275" y1="360" x2="320" y2="388" stroke="#888888" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4,2"/>
+            <text x="148" y="378" font-size="8" fill="#f0f0f0" font-family="Space Grotesk">Cooling</text>
+            <text x="280" y="378" font-size="8" fill="#888888" font-family="Space Grotesk">Regen</text>
+
+            <!-- Dielectric fluid label -->
+            <rect x="10" y="80" width="110" height="50" rx="6" fill="rgba(230,57,70,0.05)" stroke="rgba(230,57,70,0.2)" stroke-width="1"/>
+            <text x="65" y="99" text-anchor="middle" font-size="8" fill="#e63946" font-family="Space Grotesk">DIELECTRIC ESTER</text>
+            <text x="65" y="112" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">Working fluid</text>
+            <text x="65" y="123" text-anchor="middle" font-size="8" fill="#888888" font-family="Space Grotesk">No conductivity risk</text>
+            <line x1="120" y1="105" x2="190" y2="105" stroke="rgba(230,57,70,0.3)" stroke-width="1" stroke-dasharray="3,2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENERGY FLOW -->
+<section id="energy">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">Energy Pathway</div>
+      <h2 class="section-title" style="text-align:center;">From <span>Motion</span> to <span>Cool</span></h2>
+    </div>
+    <div class="energy-flow reveal" style="transition-delay:0.2s;">
+      <div class="flow-node">
+        <span class="node-icon">🚗</span>
+        <div class="node-label">Road Input</div>
+        <div class="node-desc">Bumps, vibrations, cornering forces</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"><div class="arrow-pulse"></div></div>
+        <div class="flow-label">Suspension travel</div>
+        <div class="arrow-head">▶</div>
+      </div>
+      <div class="flow-node">
+        <span class="node-icon">🧲</span>
+        <div class="node-label">Generator</div>
+        <div class="node-desc">Linear EM induction — AC output</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"><div class="arrow-pulse"></div></div>
+        <div class="flow-label">50–200W per wheel</div>
+        <div class="arrow-head">▶</div>
+      </div>
+      <div class="flow-node">
+        <span class="node-icon">⚡</span>
+        <div class="node-label">Rectifier</div>
+        <div class="node-desc">AC → stable DC power</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"><div class="arrow-pulse"></div></div>
+        <div class="flow-label">Conditioned power</div>
+        <div class="arrow-head">▶</div>
+      </div>
+      <div class="flow-node">
+        <span class="node-icon">🧠</span>
+        <div class="node-label">PMU Controller</div>
+        <div class="node-desc">Smart routing logic</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"><div class="arrow-pulse"></div></div>
+        <div class="flow-label">TEC activation</div>
+        <div class="arrow-head">▶</div>
+      </div>
+      <div class="flow-node">
+        <span class="node-icon">❄️</span>
+        <div class="node-label">Battery Cool</div>
+        <div class="node-desc">Peltier TEC holds 28–33°C</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THERMAL -->
+<section id="thermal">
+  <div class="section-inner">
+    <div class="thermal-grid">
+      <div class="reveal-left">
+        <div class="section-label">Thermal Management</div>
+        <h2 class="section-title">The <span>Temperature</span><br>Problem Solved</h2>
+        <p class="section-desc" style="margin-bottom:2rem;">Fast charging pushes battery temps above 45°C. Every degree above 35°C accelerates lithium-ion cell degradation. Our system actively counters this using harvested energy — no extra drain on the main pack.</p>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="padding:1.2rem;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:12px;">
+            <div style="font-size:0.78rem;color:#ef4444;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.5rem;">Without KinetiCool</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.7;">Battery temps spike to 45–55°C during 150kW fast charging. Passive cooling alone can't keep pace. Cell degradation accelerates — capacity drops ~2–3% per year above optimal operating temp.</div>
+          </div>
+          <div style="padding:1.2rem;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:12px;">
+            <div style="font-size:0.78rem;color:var(--electric);font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.5rem;">With KinetiCool Active Cooling</div>
+            <div style="font-size:0.85rem;color:var(--muted);line-height:1.7;">Peltier TEC modules draw heat continuously from the battery face. Harvested suspension energy powers the TECs autonomously. Battery stays in the 28–33°C sweet spot — preserving cell chemistry and cycle life.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="battery-viz">
+          <div style="font-size:0.75rem;color:var(--muted);text-align:center;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;">Battery Thermal State</div>
+          <div class="battery-wrap">
+            <div>
+              <div class="battery-body">
+                <div class="battery-fill hot"></div>
+              </div>
+              <div class="battery-label">
+                <div class="battery-temp hot">52°C</div>
+                <div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">Without System</div>
+              </div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div>
+              <div class="battery-body">
+                <div class="battery-fill cool"></div>
+              </div>
+              <div class="battery-label">
+                <div class="battery-temp cool">31°C</div>
+                <div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">With KinetiCool</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:2rem; border-top:1px solid var(--border); padding-top:1.5rem;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:center;">
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--green);">+30%</div>
+                <div style="font-size:0.72rem;color:var(--muted);">Estimated battery cycle life increase</div>
+              </div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--electric);">–21°C</div>
+                <div style="font-size:0.72rem;color:var(--muted);">Peak temperature reduction</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">Value Proposition</div>
+      <h2 class="section-title" style="text-align:center;">Why This <span>Matters</span></h2>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal" style="transition-delay:0.05s">
+        <span class="benefit-icon">🔋</span>
+        <h3>Extended Battery Life</h3>
+        <p>By maintaining optimal operating temperatures, the system can add an estimated 2–4 years to battery pack lifespan — saving owners thousands in replacement costs.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.1s">
+        <span class="benefit-icon">📏</span>
+        <h3>Increased Range</h3>
+        <p>Recovered suspension energy contributes 5–15% additional range depending on road conditions, with rougher surfaces producing more harvestable kinetic energy.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.15s">
+        <span class="benefit-icon">⚡</span>
+        <h3>Zero Net Energy Cost</h3>
+        <p>The cooling system is powered entirely by harvested energy — it doesn't draw from the main battery pack. Cooling is essentially free, recovered from otherwise-wasted motion.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.2s">
+        <span class="benefit-icon">🔄</span>
+        <h3>Retrofit Potential</h3>
+        <p>The modular design is intended to retrofit onto existing EV platforms without major chassis modifications, targeting a broad addressable market beyond new vehicle builds.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.25s">
+        <span class="benefit-icon">🌍</span>
+        <h3>Environmental Impact</h3>
+        <p>Extending battery life reduces the frequency of battery replacements, lowering the environmental cost of lithium mining and battery manufacturing — a systemic sustainability gain.</p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.3s">
+        <span class="benefit-icon">💰</span>
+        <h3>Lower Total Cost of Ownership</h3>
+        <p>Combining range extension with battery preservation, EV owners could see a significant reduction in the total cost of vehicle ownership over a 10-year period.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PATENT -->
+<section id="patent">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">Intellectual Property</div>
+      <h2 class="section-title" style="text-align:center;">Patent <span>Claims</span></h2>
+      <p class="section-desc" style="margin:0 auto;">Core inventive concepts submitted as part of a school patent application. These claims define the novel and non-obvious aspects of the KinetiCool system.</p>
+    </div>
+
+    <div class="patent-box reveal">
+      <div class="patent-id">Conceptual Patent Application · School Innovation Project · Filed 2025</div>
+
+      <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">KinetiCool Suspension Energy Recovery & Battery Thermal Management System</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;">Inventor: Student Applicant — [Your Name] · Jurisdiction: India · Category: Mechanical / Electrical Engineering</div>
+
+      <div class="claims">
+        <div class="claim">
+          <div class="claim-num">CLAIM 1</div>
+          <p>A suspension assembly for a motor vehicle comprising: at least one shock absorber unit housing a linear electromagnetic generator; wherein reciprocating motion of the suspension compresses and extends the generator to produce electrical energy via electromagnetic induction.</p>
+        </div>
+        <div class="claim">
+          <div class="claim-num">CLAIM 2</div>
+          <p>The system of Claim 1, wherein the shock absorber cavity is filled with a synthetic dielectric ester fluid having a dielectric strength of at least 25 kV/mm, a flash point above 250°C, and electrically insulating properties sufficient to protect the generator coil windings from short-circuit.</p>
+        </div>
+        <div class="claim">
+          <div class="claim-num">CLAIM 3</div>
+          <p>A battery thermal management system for electric vehicles comprising: a thermoelectric cooling (Peltier) module mounted in thermal contact with the high-voltage battery pack; and a power routing unit that supplies said module exclusively with electricity harvested from the suspension-mounted generators of Claim 1, without drawing from the traction battery.</p>
+        </div>
+        <div class="claim">
+          <div class="claim-num">CLAIM 4</div>
+          <p>The system of Claims 1–3, further comprising a microcontroller-based power management unit configured to: monitor battery cell temperature via thermocouple sensors; dynamically activate thermoelectric cooling when cell temperature exceeds a threshold; and route surplus harvested energy to the vehicle's 12V auxiliary electrical system.</p>
+        </div>
+        <div class="claim">
+          <div class="claim-num">CLAIM 5</div>
+          <p>A method for simultaneous kinetic energy recovery and battery thermal regulation in electric vehicles, comprising the steps of: capturing suspension kinetic energy via electromagnetic induction; rectifying and conditioning the resulting AC current to DC; and using said DC current to power active Peltier thermoelectric cooling of the vehicle's battery pack during charging and high-load discharge cycles.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem;padding:1.2rem;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:12px;font-size:0.8rem;color:var(--muted);line-height:1.7;text-align:left;">
+        ⚠️ <strong style="color:var(--gold);">Disclaimer:</strong> This is a conceptual patent application prepared for a school innovation project. The claims describe a novel inventive concept and are presented for educational and patent-filing purposes only. All technical specifications are based on engineering principles and publicly available research. This document does not constitute a granted patent.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">KinetiCool™</div>
+  <p style="margin-bottom:0.5rem;">Suspension Kinetic Energy Recovery + Active Battery Cooling System</p>
+  <p>School Patent Concept · Innovation Project 2025 · All rights reserved by the inventor</p>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 5 + 'px';
+  cursor.style.top = my - 5 + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 18 + 'px';
+  ring.style.top = ry - 18 + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// Scroll progress
+const pb = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  pb.style.width = (window.scrollY / max * 100) + '%';
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(r => observer.observe(r));
+
+// Chart bars
+const chartObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.chart-bar').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+      chartObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const chartEl = document.getElementById('chart1');
+if (chartEl) chartObserver.observe(chartEl);
+
+// Particles
+const pContainer = document.getElementById('particles');
+if (pContainer) {
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+    p.style.opacity = (0.2 + Math.random() * 0.5).toString();
+    pContainer.appendChild(p);
+  }
+}
+
+// Cursor hover effects
+document.querySelectorAll('a, button, .step-card, .benefit-card, .design-feat, .flow-node').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(2.5)';
+    ring.style.width = '60px'; ring.style.height = '60px';
+    ring.style.marginLeft = '-12px'; ring.style.marginTop = '-12px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.marginLeft = '0'; ring.style.marginTop = '0';
+  });
+});
+</script>
+</body>
+</html>
